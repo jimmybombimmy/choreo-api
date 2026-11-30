@@ -69,7 +69,9 @@ def get_user_by_id(
     except NoResultFound:
         raise HTTPException(status_code=404, detail="User not found")
     except AttributeError:
-        raise HTTPException(status_code=400, detail="Incorrect field returned for User")
+        raise HTTPException(
+            status_code=400, detail="Incorrect fields returned for User"
+        )
     # 400 error for is_active user to come
 
     return entry

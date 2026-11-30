@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 import pytest
 from unittest.mock import Mock
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.main import app
+from app.schemas.user import UserOut
 from app.scripts.seed.test_data import test_users
 from app.core.config import settings
 from test.integration.conftest import bad_get_session
@@ -196,7 +198,6 @@ class TestGetAllUsers:
                 assert test_users_out[x]["username"] == j["results"][x]["username"]
                 assert test_users_out[x]["email"] == j["results"][x]["email"]
 
-        @pytest.mark.only
         def test_200_empty_db_returns_no_values_paginated_response(self, monkeypatch):
 
             # LEARN: execute_statement attribute is from where it's called, not where it lives (app.services.services.execute_statement)
@@ -442,3 +443,33 @@ class TestGetAllUsers:
 
             assert response.status_code == 503
             assert response.json()["detail"] == "Database service unavailable"
+
+
+@pytest.mark.only
+@pytest.mark.integration
+class TestGetUserById:
+    def test_test(self):
+        test_user = test_users[0]
+
+        client = TestClient(app=app)
+
+        response = client.get(url=f"{API_V1_STR}/users/{test_user.id}")
+        assert response.status_code == 200
+
+        j = response.json()
+        assert j["id"] == str(test_user.id)
+        assert j["username"] == str(test_user.username)
+        assert j["email"] == str(test_user.email)
+        assert isinstance(datetime.fromisoformat(j["created_at"]), datetime)
+        assert j["updated_at"] == None
+
+        try:
+            j["password"]
+            assert False
+        except KeyError:
+            assert True
+        except Exception:
+            assert False
+
+        validated_user = UserOut.model_validate(j)
+        assert isinstance(validated_user, UserOut)
