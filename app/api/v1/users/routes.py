@@ -1,31 +1,41 @@
 from collections.abc import Sequence
+from uuid import UUID
 
-from fastapi import APIRouter
-from fastapi.responses import JSONResponse
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, HTTPException
+
+from sqlalchemy.exc import NoResultFound
 
 from app.api.v1.pagination import build_paginated_response
 from app.db.base import SessionDep
 from app.models.users import User
-from app.services.services import execute_statement
+from app.schemas.user import UserOut
+from app.services.services import execute_statement, get_entry_by_id
 from app.services.queries import (
     build_get_all_entries_query,
     get_entries_total_count_query,
 )
-from app.types.schemas import ChoreoSchema
+from app.types.models import ChoreoModel
+from app.types.schemas import (
+    ChoreoSchema,
+    GetAllPaginatedResponse,
+    GetAllPaginatedUserResponse,
+)
 from app.types.query_params import Offset, Limit, Order, UserFilter
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.get("/")
+@router.get(
+    "/",
+    response_model=GetAllPaginatedUserResponse,
+)
 def get_all_users(
     session: SessionDep,
     offset: Offset = 0,
     limit: Limit = 50,
     filter: UserFilter = "created_at",
     order: Order = Order.asc,  # required rather than UnaryExpressions.asc as that will cause errors as a query param
-) -> JSONResponse:
+) -> GetAllPaginatedResponse[UserOut]:
 
     get_all_statement = build_get_all_entries_query(User, offset, limit, filter, order)
     entries: Sequence[ChoreoSchema | None] = execute_statement(
@@ -45,4 +55,21 @@ def get_all_users(
         entries=entries,
     )
 
-    return JSONResponse(content=jsonable_encoder(paginated_response))
+    return paginated_response
+
+
+@router.get("/{id}", response_model=UserOut)
+def get_user_by_id(
+    id: UUID,
+    session: SessionDep,
+) -> ChoreoModel:
+
+    try:
+        entry = get_entry_by_id(id, User, session)
+    except NoResultFound:
+        raise HTTPException(status_code=404, detail="User not found")
+    except AttributeError:
+        raise HTTPException(status_code=400, detail="Incorrect field returned for User")
+    # 400 error for is_active user to come
+
+    return entry
