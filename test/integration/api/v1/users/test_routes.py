@@ -445,31 +445,93 @@ class TestGetAllUsers:
             assert response.json()["detail"] == "Database service unavailable"
 
 
-@pytest.mark.only
 @pytest.mark.integration
 class TestGetUserById:
-    def test_test(self):
-        test_user = test_users[0]
+    class TestExpectedPaths:
+        def test_200_user_returned_when_id_provided_as_query_param(self):
+            test_user = test_users[0]
 
-        client = TestClient(app=app)
+            client = TestClient(app=app)
 
-        response = client.get(url=f"{API_V1_STR}/users/{test_user.id}")
-        assert response.status_code == 200
+            response = client.get(url=f"{API_V1_STR}/users/{test_user.id}")
+            assert response.status_code == 200
 
-        j = response.json()
-        assert j["id"] == str(test_user.id)
-        assert j["username"] == str(test_user.username)
-        assert j["email"] == str(test_user.email)
-        assert isinstance(datetime.fromisoformat(j["created_at"]), datetime)
-        assert j["updated_at"] == None
+            j = response.json()
+            assert j["id"] == str(test_user.id)
+            assert j["username"] == str(test_user.username)
+            assert j["email"] == str(test_user.email)
+            assert isinstance(datetime.fromisoformat(j["created_at"]), datetime)
+            assert j["updated_at"] == None
 
-        try:
-            j["password"]
-            assert False
-        except KeyError:
-            assert True
-        except Exception:
-            assert False
+            try:
+                j["password"]
+                assert False
+            except KeyError:
+                assert True
+            except Exception:
+                assert False
 
-        validated_user = UserOut.model_validate(j)
-        assert isinstance(validated_user, UserOut)
+            validated_user = UserOut.model_validate(j)
+            assert isinstance(validated_user, UserOut)
+
+    # Future tests
+    # - 403 User exists but isn't authorised to access
+    # - 401 User isn't authenticated
+    class TestErrorPaths:
+        def test_404_no_result_found_returns_error(self):
+            random_uuid = "701760a9-4064-4968-9dae-dbbefb23e55d"
+
+            client = TestClient(app=app)
+
+            response = client.get(url=f"{API_V1_STR}/users/{random_uuid}")
+            assert response.status_code == 404
+            assert response.json()["detail"] == "User not found"
+
+        def test_422_no_uuid_as_id_returns_error(self):
+            bad_id = "user_001"
+
+            client = TestClient(app=app)
+
+            response = client.get(url=f"{API_V1_STR}/users/{bad_id}")
+            assert response.status_code == 422
+            assert response.json()["detail"] == [
+                {
+                    "type": "uuid_parsing",
+                    "loc": ["path", "id"],
+                    "msg": "Input should be a valid UUID, invalid character: found `u` at 1",
+                    "input": "user_001",
+                    "ctx": {"error": "invalid character: found `u` at 1"},
+                }
+            ]
+
+        def test_422_slightly_malformed_uuid_returns_error(self):
+            uuid_w_one_extra_char = "701760a9-4064-4968-9dae-dbbefb23e55d-1"
+
+            client = TestClient(app=app)
+
+            response = client.get(url=f"{API_V1_STR}/users/{uuid_w_one_extra_char}")
+            assert response.status_code == 422
+            assert response.json()["detail"] == [
+                {
+                    "type": "uuid_parsing",
+                    "loc": ["path", "id"],
+                    "msg": "Input should be a valid UUID, invalid group count: expected 5, found 6",
+                    "input": "701760a9-4064-4968-9dae-dbbefb23e55d-1",
+                    "ctx": {"error": "invalid group count: expected 5, found 6"},
+                }
+            ]
+
+        def test_503_database_unavailable(self, bad_session_endpoint_fixture):
+            test_user = test_users[0]
+
+            client = TestClient(
+                app=app,
+            )
+
+            response = client.get(
+                url=f"{API_V1_STR}/users/{test_user.id}",
+                params={"session": bad_session_endpoint_fixture},
+            )
+
+            assert response.status_code == 503
+            assert response.json()["detail"] == "Database service unavailable"
