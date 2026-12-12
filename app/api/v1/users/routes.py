@@ -26,15 +26,9 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 """
-To do - get_all_users
-- add classes for happy path and error tests to unit tests
-- create error tests
-    - If params are incorrect
-    - For potential errors that would come back from functions it calls
-    - Create consistent database errors
 To do - get_user_by_id
-- Why are there no unit tests for this route?
-    - Check if there was at one point
+- √√√Separate unit tests for each endpoint to files in a folder
+- create unit tests
 """
 
 

@@ -2,10 +2,9 @@ from unittest.mock import Mock
 import pytest
 from operator import itemgetter, attrgetter
 import datetime
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import func
-from sqlalchemy.exc import NoResultFound
 from sqlmodel import select
 
 from app.core.config import settings
