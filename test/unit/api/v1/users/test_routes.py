@@ -2,12 +2,11 @@ from unittest.mock import Mock
 import pytest
 from operator import itemgetter, attrgetter
 import datetime
-from uuid import UUID
-import json
+from uuid import UUID, uuid4
 
 from sqlalchemy import func
+from sqlalchemy.exc import NoResultFound
 from sqlmodel import select
-from starlette.responses import JSONResponse
 
 from app.core.config import settings
 from app.types.schemas import GetAllPaginatedResponse
@@ -18,19 +17,6 @@ from test.utils import sort_by_id
 PROTOCOL, HOST, PORT, API_V1_STR = attrgetter("PROTOCOL", "HOST", "PORT", "API_V1_STR")(
     settings
 )
-
-"""
-tests
-- default values
-- offset > 0
-- small limit
-- filter by a certain thing
-- order desc
-- A bunch of different changes
-
-sad path tests
-- Basically just copy all from test/unit/services/test_services.py
-"""
 
 build_get_all_entries_default_params = {
     "offset": 0,
@@ -105,35 +91,29 @@ class TestGetAllUsers:
             session=session_mock, offset=offset, limit=limit, filter=filter, order=order
         )
 
-        assert isinstance(response, JSONResponse)
-        response_json = json.loads(response.body)
+        assert isinstance(response, GetAllPaginatedResponse)
 
-        assert response_json["page_size"] == 3
-        assert response_json["total_count"] == 3
-        assert response_json["next"] == None
-        assert response_json["previous"] == None
-        assert response_json["offset"] == 0
-        assert response_json["order"] == "asc"
-        assert response_json["sort_by"] == "created_at"
+        assert response.page_size == 3
+        assert response.total_count == 3
+        assert response.next == None
+        assert response.previous == None
+        assert response.offset == 0
+        assert response.order == "asc"
+        assert response.sort_by == "created_at"
 
         test_users_out = []
         for user in users_model_return:
             test_users_out.append(user.model_dump(mode="json"))
         for x in range(len(test_users_out)):
-            assert test_users_out[x]["id"] == response_json["results"][x]["id"]
-            assert (
-                test_users_out[x]["username"] == response_json["results"][x]["username"]
-            )
-            assert test_users_out[x]["email"] == response_json["results"][x]["email"]
+            assert UUID(test_users_out[x]["id"]) == response.results[x].id
+            assert test_users_out[x]["username"] == response.results[x].username
+            assert test_users_out[x]["email"] == response.results[x].email
             # Password to change
             assert (
                 test_users_out[x]["created_at"]
-                == response_json["results"][x]["created_at"]
+                == response.results[x].created_at.isoformat()
             )
-            assert (
-                test_users_out[x]["updated_at"]
-                == response_json["results"][x]["updated_at"]
-            )
+            assert test_users_out[x]["updated_at"] == response.results[x].updated_at
 
     non_default_params_cases = [
         # No HttpURL in urls due to json()
@@ -254,36 +234,34 @@ class TestGetAllUsers:
             order=order,
         )
 
-        assert isinstance(response, JSONResponse)
-        response_json = json.loads(response.body)
+        assert isinstance(response, GetAllPaginatedResponse)
 
-        assert response_json["page_size"] == len(results)
-        assert response_json["total_count"] == 3
-        assert response_json["next"] == urls["next"]
-        assert response_json["previous"] == urls["previous"]
-        assert response_json["offset"] == offset
-        assert response_json["order"] == order
-        assert response_json["sort_by"] == filter
+        assert response.page_size == len(results)
+        assert response.total_count == 3
+        if response.next == None:
+            assert response.next == urls["next"]
+        else:
+            assert str(response.next) == urls["next"]
+        if response.previous == None:
+            assert response.previous == urls["previous"]
+        else:
+            assert str(response.previous) == urls["previous"]
+        assert response.offset == offset
+        assert response.order == order
+        assert response.sort_by == filter
 
         test_users_out = []
         for user in results:
             test_users_out.append(user.model_dump(mode="json"))
         for x in range(len(test_users_out)):
-            assert test_users_out[x]["id"] == response_json["results"][x]["id"]
-            assert (
-                test_users_out[x]["username"] == response_json["results"][x]["username"]
-            )
-            assert test_users_out[x]["email"] == response_json["results"][x]["email"]
+            assert test_users_out[x]["id"] == str(response.results[x].id)
+            assert test_users_out[x]["username"] == response.results[x].username
+            assert test_users_out[x]["email"] == response.results[x].email
             # Password not to be returned
             assert (
                 test_users_out[x]["created_at"]
-                == response_json["results"][x]["created_at"]
+                == response.results[x].created_at.isoformat()
             )
             assert (
-                test_users_out[x]["updated_at"]
-                == response_json["results"][x]["updated_at"]
-            )
-
-
-# Error paths are just results of already established throws.
-# Skipping as a result.
+                test_users_out[x]["updated_at"] == response.results[x].updated_at
+            )  # always None

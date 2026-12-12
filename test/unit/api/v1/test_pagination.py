@@ -48,7 +48,7 @@ class TestBuildPaginatedResponse:
         assert result.offset == offset
         assert result.order == order
         assert result.sort_by == filter
-        assert result.results == fake_model_out_all_entries
+        assert result.results == fake_model_all_entries
 
     non_default_params_cases = [
         pytest.param(

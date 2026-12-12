@@ -25,6 +25,19 @@ from app.types.query_params import Offset, Limit, Order, UserFilter
 router = APIRouter(prefix="/users", tags=["users"])
 
 
+"""
+To do - get_all_users
+- add classes for happy path and error tests to unit tests
+- create error tests
+    - If params are incorrect
+    - For potential errors that would come back from functions it calls
+    - Create consistent database errors
+To do - get_user_by_id
+- Why are there no unit tests for this route?
+    - Check if there was at one point
+"""
+
+
 @router.get(
     "/",
     response_model=GetAllPaginatedUserResponse,
@@ -72,6 +85,6 @@ def get_user_by_id(
         raise HTTPException(
             status_code=400, detail="Incorrect fields returned for User"
         )
-    # 400 error for is_active user to come
+    # errors for is_active user to come
 
     return entry
