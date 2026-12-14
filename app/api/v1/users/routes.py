@@ -14,22 +14,15 @@ from app.services.queries import (
     build_get_all_entries_query,
     get_entries_total_count_query,
 )
-from app.types.models import ChoreoModel
 from app.types.schemas import (
     ChoreoSchema,
+    ChoreoSchemaType,
     GetAllPaginatedResponse,
     GetAllPaginatedUserResponse,
 )
 from app.types.query_params import Offset, Limit, Order, UserFilter
 
 router = APIRouter(prefix="/users", tags=["users"])
-
-
-"""
-To do - get_user_by_id
-- √√√Separate unit tests for each endpoint to files in a folder
-- create unit tests
-"""
 
 
 @router.get(
@@ -69,16 +62,15 @@ def get_all_users(
 def get_user_by_id(
     id: UUID,
     session: SessionDep,
-) -> ChoreoModel:
+) -> ChoreoSchemaType:
 
     try:
         entry = get_entry_by_id(id, User, session)
     except NoResultFound:
         raise HTTPException(status_code=404, detail="User not found")
     except AttributeError:
-        raise HTTPException(
-            status_code=400, detail="Incorrect fields returned for User"
-        )
+        raise HTTPException(status_code=400)
+
     # errors for is_active user to come
 
     return entry
