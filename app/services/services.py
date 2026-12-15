@@ -1,5 +1,5 @@
 from uuid import UUID
-from typing import Any
+from typing import Any, get_args
 
 from sqlalchemy.exc import NoResultFound
 from sqlalchemy.orm.exc import UnmappedInstanceError
@@ -7,6 +7,7 @@ from sqlmodel.sql.expression import SelectOfScalar
 
 from app.db.base import SessionDep
 from app.types.models import ChoreoModel, ChoreoModelTypeVar
+from app.types.schemas import ChoreoSchemaType
 
 
 def execute_statement(session: SessionDep, statement: SelectOfScalar) -> Any:  # noqa: ANN401
@@ -41,7 +42,7 @@ def create_entry(entry: ChoreoModelTypeVar, session: SessionDep) -> ChoreoModelT
 
 def get_entry_by_id(
     entry_id: UUID, Model: type[ChoreoModel], session: SessionDep
-) -> ChoreoModel:
+) -> ChoreoSchemaType:
     """
     Gets an entry by its ID and Model
 
@@ -49,6 +50,10 @@ def get_entry_by_id(
     - NoResultFound: as below, if entry isn't retrieved
     - AttributeError: for issues with incorrect models
     """
+
+    if Model not in get_args(ChoreoModel):
+        raise AttributeError(f"Invalid model provided: {Model}")
+
     retrieved_entry = session.get(Model, entry_id)
     if retrieved_entry == None:
         raise NoResultFound(f"{Model.__name__} not found with id: {entry_id}")

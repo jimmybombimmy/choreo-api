@@ -13,7 +13,13 @@ from app.services.services import (
 )
 from app.models.users import User
 
-from ..mocks import FakeModel, test_uuid, mock_get_entry_by_id, fake_model_all_entries
+from ..mocks import (
+    FakeModel,
+    test_uuid,
+    mock_get_entry_by_id,
+    fake_model_all_entries,
+    UnacceptableModel,
+)
 
 
 class TestExecuteStatement:
@@ -117,6 +123,22 @@ class TestGetEntryByID:
         except Exception:
             assert False
 
+    def test_providing_incorrect_model_throws_error(self, session_mock):
+        random_uuid = uuid4()
+
+        mock_model = UnacceptableModel
+
+        try:
+            get_entry_by_id(random_uuid, mock_model, session_mock)
+            assert False
+        except AttributeError as e:
+            assert (
+                "Invalid model provided: <class 'test.unit.mocks.UnacceptableModel'>"
+                in str(e)
+            )
+        except Exception:
+            assert False
+
     def test_providing_bad_model_throws_error(self, session_mock):
         random_uuid = uuid4()
 
@@ -126,18 +148,7 @@ class TestGetEntryByID:
             get_entry_by_id(random_uuid, mock_model, session_mock)
             assert False
         except AttributeError as e:
-            assert "'str' object has no attribute '__name__'" in str(e)
-        except Exception:
-            assert False
-
-    def test_providing_bad_model_throws_error(self, session_mock):
-        random_uuid = uuid4()
-
-        try:
-            get_entry_by_id(random_uuid, "foo", session_mock)
-            assert False
-        except AttributeError as e:
-            assert "'str' object has no attribute '__name__'" in str(e)
+            assert f"Invalid model provided: {mock_model}" in str(e)
         except Exception:
             assert False
 
