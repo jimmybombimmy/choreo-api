@@ -21,3 +21,5 @@ class User(SQLModel, table=True):
         default=None,
         sa_column=Column(DateTime(timezone=True)),
     )
+    active: bool = True
+    superuser: bool = False

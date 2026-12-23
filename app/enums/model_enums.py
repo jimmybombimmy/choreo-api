@@ -6,7 +6,7 @@ class MembershipRoles(str, Enum):
     USER = "USER"
     EDITOR = "EDITOR"
     ADMIN = "ADMIN"
-    OWNER = "OWNER"
+    SUPERADMIN = "SUPERADMIN"
 
 
 class InvitationStatus(str, Enum):

@@ -290,22 +290,22 @@ test_user_collection_memberships: list[UserCollectionMembership] = [
     UserCollectionMembership(
         user_id=ids["users"][0],
         collection_id=ids["collections"][0],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserCollectionMembership(
         user_id=ids["users"][1],
         collection_id=ids["collections"][1],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserCollectionMembership(
         user_id=ids["users"][1],
         collection_id=ids["collections"][2],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserCollectionMembership(
         user_id=ids["users"][2],
         collection_id=ids["collections"][3],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
 ]
 
@@ -314,22 +314,22 @@ test_user_task_list_memberships: list[UserTaskListMembership] = [
     UserTaskListMembership(
         user_id=ids["users"][0],
         task_list_id=ids["task_lists"][0],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserTaskListMembership(
         user_id=ids["users"][0],
         task_list_id=ids["task_lists"][1],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserTaskListMembership(
         user_id=ids["users"][0],
         task_list_id=ids["task_lists"][2],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserTaskListMembership(
         user_id=ids["users"][0],
         task_list_id=ids["task_lists"][3],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     # test-user2 - shared todo list (called 'Joint house work' - diff from test-user1's name)
     UserTaskListMembership(
@@ -352,18 +352,18 @@ test_user_task_list_memberships: list[UserTaskListMembership] = [
     UserTaskListMembership(
         user_id=ids["users"][2],
         task_list_id=ids["task_lists"][5],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     UserTaskListMembership(
         user_id=ids["users"][2],
         task_list_id=ids["task_lists"][6],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
     # test-user1 - shopping list - will invite test-user2 for this as collection
     UserTaskListMembership(
         user_id=ids["users"][1],
         task_list_id=ids["task_lists"][4],
-        role=MembershipRoles.OWNER,
+        role=MembershipRoles.SUPERADMIN,
     ),
 ]
 
