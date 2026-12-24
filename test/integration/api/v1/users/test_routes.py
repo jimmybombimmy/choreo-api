@@ -200,10 +200,10 @@ class TestGetAllUsers:
 
         def test_200_empty_db_returns_no_values_paginated_response(self, monkeypatch):
 
-            # LEARN: execute_statement attribute is from where it's called, not where it lives (app.services.services.execute_statement)
+            # Keep this case independent of the database contents.
             monkeypatch.setattr(
-                "app.api.v1.users.routes.execute_statement",
-                Mock(side_effect=[[], [0]]),
+                "app.api.v1.users.routes.list_users",
+                Mock(return_value=([], 0)),
             )
 
             client = TestClient(app=app)

@@ -1,6 +1,5 @@
 from unittest.mock import Mock
 
-import pytest
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -12,8 +11,6 @@ from app.main import app
 from app.api.v1.users.routes import get_user_by_id
 from test.unit.api.v1.users.mocks import users_model_return
 
-from test.unit.mocks import UnacceptableModel
-
 
 class TestGetUserById:
     class TestExpectedPaths:
@@ -21,7 +18,7 @@ class TestGetUserById:
             id = users_model_return[0].id
 
             monkeypatch.setattr(
-                "app.api.v1.users.routes.get_entry_by_id",
+                "app.api.v1.users.routes.fetch_user_by_id",
                 lambda *args, **kwargs: users_model_return[0],
             )
 
@@ -35,7 +32,7 @@ class TestGetUserById:
             random_id = UUID("f635a04c-6b29-4c73-b703-7d8c78776c30")
 
             monkeypatch.setattr(
-                "app.api.v1.users.routes.get_entry_by_id",
+                "app.api.v1.users.routes.fetch_user_by_id",
                 Mock(side_effect=NoResultFound),
             )
 
@@ -48,13 +45,8 @@ class TestGetUserById:
             except:
                 assert False
 
-        def test_bad_id_returns_error(self, monkeypatch, session_mock):
+        def test_bad_id_returns_error(self):
             bad_id = "user123"
-
-            monkeypatch.setattr(
-                "app.api.v1.users.routes.get_user_by_id",
-                Mock(side_effect=NoResultFound),
-            )
 
             client = TestClient(app=app)
 
@@ -76,12 +68,7 @@ class TestGetUserById:
             user_id = UUID("f635a04c-6b29-4c73-b703-7d8c78776c30")
 
             monkeypatch.setattr(
-                "app.api.v1.users.routes.User",
-                UnacceptableModel,
-            )
-
-            monkeypatch.setattr(
-                "app.api.v1.users.routes.get_entry_by_id",
+                "app.api.v1.users.routes.fetch_user_by_id",
                 Mock(side_effect=AttributeError),
             )
 
@@ -98,12 +85,7 @@ class TestGetUserById:
             user_id = UUID("f635a04c-6b29-4c73-b703-7d8c78776c30")
 
             monkeypatch.setattr(
-                "app.api.v1.users.routes.User",
-                "bad",
-            )
-
-            monkeypatch.setattr(
-                "app.api.v1.users.routes.get_entry_by_id",
+                "app.api.v1.users.routes.fetch_user_by_id",
                 Mock(side_effect=AttributeError),
             )
 

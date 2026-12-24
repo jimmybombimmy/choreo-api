@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -7,19 +6,9 @@ from sqlalchemy.exc import NoResultFound
 
 from app.api.v1.pagination import build_paginated_response
 from app.db.base import SessionDep
-from app.models.users import User
 from app.schemas.user import UserOut
-from app.services.services import execute_statement, get_entry_by_id
-from app.services.queries import (
-    build_get_all_entries_query,
-    get_entries_total_count_query,
-)
-from app.types.schemas import (
-    ChoreoSchema,
-    ChoreoSchemaType,
-    GetAllPaginatedResponse,
-    GetAllPaginatedUserResponse,
-)
+from app.services.users import fetch_user_by_id, list_users
+from app.types.schemas import GetAllPaginatedResponse, GetAllPaginatedUserResponse
 from app.types.query_params import Offset, Limit, Order, UserFilter
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -37,13 +26,7 @@ def get_all_users(
     order: Order = Order.asc,  # required rather than UnaryExpressions.asc as that will cause errors as a query param
 ) -> GetAllPaginatedResponse[UserOut]:
 
-    get_all_statement = build_get_all_entries_query(User, offset, limit, filter, order)
-    entries: Sequence[ChoreoSchema | None] = execute_statement(
-        session, get_all_statement
-    )
-
-    count_statement = get_entries_total_count_query(User)
-    total_count: list[int] = execute_statement(session, count_statement)
+    entries, total_count = list_users(session, offset, limit, filter, order)
 
     paginated_response = build_paginated_response(
         model_name="users",
@@ -51,21 +34,21 @@ def get_all_users(
         limit=limit,
         filter=filter,
         order=order,
-        total_count=total_count[0],
+        total_count=total_count,
         entries=entries,
     )
 
     return paginated_response
 
 
-@router.get("/{id}", response_model=UserOut)
+@router.get("/{id}")
 def get_user_by_id(
     id: UUID,
     session: SessionDep,
-) -> ChoreoSchemaType:
+) -> UserOut:
 
     try:
-        entry = get_entry_by_id(id, User, session)
+        entry = fetch_user_by_id(id, session)
     except NoResultFound:
         raise HTTPException(status_code=404, detail="User not found")
     except AttributeError:

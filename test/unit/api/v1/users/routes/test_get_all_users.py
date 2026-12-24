@@ -1,15 +1,9 @@
-from unittest.mock import Mock
 import pytest
 from operator import itemgetter, attrgetter
-import datetime
 from uuid import UUID
-
-from sqlalchemy import func
-from sqlmodel import select
 
 from app.core.config import settings
 from app.types.schemas import GetAllPaginatedResponse
-from app.models.users import User
 from app.api.v1.users.routes import get_all_users
 from test.utils import sort_by_id
 from test.unit.api.v1.users.mocks import users_model_return
@@ -35,18 +29,8 @@ class TestGetAllUsers:
         )
 
         monkeypatch.setattr(
-            "app.api.v1.users.routes.build_get_all_entries_query",
-            lambda *args, **kwargs: select(User),
-        )
-
-        monkeypatch.setattr(
-            "app.api.v1.users.routes.get_entries_total_count_query",
-            lambda *args, **kwargs: select(func.count()).select_from(User),
-        )
-
-        monkeypatch.setattr(
-            "app.api.v1.users.routes.execute_statement",
-            Mock(side_effect=[users_model_return, [3]]),
+            "app.api.v1.users.routes.list_users",
+            lambda *args, **kwargs: (users_model_return, 3),
         )
 
         monkeypatch.setattr(
@@ -174,18 +158,8 @@ class TestGetAllUsers:
         )
 
         monkeypatch.setattr(
-            "app.api.v1.users.routes.build_get_all_entries_query",
-            lambda *args, **kwargs: select(User),
-        )
-
-        monkeypatch.setattr(
-            "app.api.v1.users.routes.get_entries_total_count_query",
-            lambda *args, **kwargs: select(func.count()).select_from(User),
-        )
-
-        monkeypatch.setattr(
-            "app.api.v1.users.routes.execute_statement",
-            Mock(side_effect=[results, [len(results)]]),
+            "app.api.v1.users.routes.list_users",
+            lambda *args, **kwargs: (results, 3),
         )
 
         monkeypatch.setattr(
