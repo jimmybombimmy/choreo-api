@@ -35,5 +35,9 @@ class Settings(BaseSettings):
             path=self.POSTGRES_DB,
         )
 
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    ALGORITHM: str = "HS256"
+    SECRET_KEY: str
+
 
 settings = Settings()

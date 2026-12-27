@@ -12,8 +12,8 @@ class User(SQLModel, table=True):
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     username: str = Field(max_length=30)
-    email: str = Field(max_length=254)
-    password: str = Field(max_length=30)
+    email: str = Field(max_length=255)
+    password: str = Field(max_length=255)
     created_at: datetime = Field(
         default_factory=get_datetime_uk, sa_column=Column(DateTime(timezone=True))
     )

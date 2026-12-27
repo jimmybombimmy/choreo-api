@@ -1,6 +1,7 @@
 from uuid import UUID
 from collections.abc import Sequence
 
+from app.core.security import get_password_hash
 from app.models.collections import Collection
 from app.models.tasks import Task
 from app.models.task_lists import TaskList
@@ -114,19 +115,19 @@ test_users: list[User] = [
         id=ids["users"][0],
         username="test-user1",
         email="test1@user.com",
-        password="pass",
+        password=get_password_hash("pass"),
     ),
     User(
         id=ids["users"][1],
         username="test-user2",
         email="test2@user.com",
-        password="pass",
+        password=get_password_hash("pass"),
     ),
     User(
         id=ids["users"][2],
         username="test-user3",
         email="test3@user.com",
-        password="pass",
+        password=get_password_hash("pass"),
     ),
 ]
 

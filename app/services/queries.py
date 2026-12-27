@@ -65,6 +65,12 @@ def build_get_all_entries_query(
     return select(model).order_by(order_element()).offset(offset).limit(limit)
 
 
+def build_get_entry_by_specified_param(
+    model: type[ChoreoModel], attribute: str, value: str
+) -> SelectOfScalar:
+    return select(model).filter_by(**{attribute: value})
+
+
 def get_entries_total_count_query(
     model: type[ChoreoModel],
 ) -> SelectOfScalar:
