@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from typing import List
 from uuid import UUID
 
 from app.db.base import SessionDep
@@ -32,10 +33,10 @@ def list_users(
     return entries, total_count[0]
 
 
-def fetch_user_by_username(username: str, session: SessionDep) -> User:
+def fetch_user_by_username(username: str, session: SessionDep) -> List[User]:
     statement = build_get_entry_by_specified_param(User, "username", username)
 
-    return execute_statement(session, statement)[0]
+    return execute_statement(session, statement)
 
 
 def fetch_user_by_id(user_id: UUID, session: SessionDep) -> ChoreoSchemaType:

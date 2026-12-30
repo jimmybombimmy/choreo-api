@@ -11,7 +11,7 @@ class User(SQLModel, table=True):
     __tablename__ = "users"
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
-    username: str = Field(max_length=30)
+    username: str = Field(max_length=30, unique=True)
     email: str = Field(max_length=255)
     password: str = Field(max_length=255)
     created_at: datetime = Field(

@@ -37,11 +37,10 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     return encoded_jwt
 
 
-def authenticate_user(username: str, password: str, session: SessionDep) -> User | bool:
-    user = fetch_user_by_username(username, session)
-    if not user:
-        verify_password(password, get_password_hash(password))
+def authenticate_user(username: str, password: str, session: SessionDep) -> User:
+    user = fetch_user_by_username(username, session)[0]
+
+    if not user or not verify_password(password, user.password):
         raise Exception
-    if not verify_password(password, user.password):
-        raise Exception
+
     return user

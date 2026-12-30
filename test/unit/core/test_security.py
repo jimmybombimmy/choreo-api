@@ -1,0 +1,75 @@
+import pytest
+from unittest.mock import Mock
+
+from app.core.security import (
+    verify_password,
+    get_password_hash,
+    # create_access_token,
+    authenticate_user,
+)
+from app.scripts.seed.test_data import test_users
+
+
+class TestVerifyPassword:
+    pass_hash = "$argon2id$v=19$m=65536,t=3,p=4$GtYRW3Cq2VFi0h814nes4g$k7pMdaLCTn0TxEOCHRjEunkqbZ0ip22DHmpd6mhHnLc"
+
+    def test_correct_password_matches_returns_true(self):
+        assert verify_password("pass", self.pass_hash) == True
+
+    def test_incorrect_password_does_not_match(self):
+        assert verify_password("no", self.pass_hash) == False
+
+
+class TestGetPasswordHash:
+    def test_password_comes_back_hashed(self):
+        hashed_pass = get_password_hash("pass")
+        assert len(hashed_pass) > 50
+
+
+# @pytest.mark.only
+# class TestCreateAccessToken:
+#     def test_test(self):
+#         create_access_token()
+
+test_user_return = [test_users[0]]
+
+
+class TestAuthenticateUser:
+    """
+    Because verify_password is such a simple function,
+    I have lazily elected not to mock it in the tests below.
+    """
+
+    def test_correctly_authed_user_returns_user(self, monkeypatch, session_mock):
+        monkeypatch.setattr(
+            "app.core.security.fetch_user_by_username",
+            Mock(return_value=test_user_return),
+        )
+
+        response = authenticate_user("user", "pass", session_mock)
+
+        assert response == test_user_return[0]
+
+    def test_incorrectly_authed_user_throws_error(self, monkeypatch, session_mock):
+        monkeypatch.setattr(
+            "app.core.security.fetch_user_by_username",
+            Mock(return_value=test_user_return),
+        )
+
+        try:
+            authenticate_user("user", "bad_pass", session_mock)
+            assert False
+        except Exception:
+            assert True
+
+    def test_user_not_found_throws_error(self, monkeypatch, session_mock):
+        monkeypatch.setattr(
+            "app.core.security.fetch_user_by_username",
+            Mock(return_value=[]),
+        )
+
+        try:
+            authenticate_user("non_user", "pass", session_mock)
+            assert False
+        except Exception:
+            assert True
