@@ -2,6 +2,7 @@ from datetime import timedelta
 from typing import Annotated
 from operator import attrgetter
 
+from sqlalchemy.exc import OperationalError
 from fastapi import Depends, APIRouter, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -22,7 +23,9 @@ async def login_for_access_token(
 ) -> Token:
     try:
         authenticate_user(form_data.username, form_data.password, session)
-    except Exception:
+    except OperationalError as e:
+        raise e
+    except PermissionError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

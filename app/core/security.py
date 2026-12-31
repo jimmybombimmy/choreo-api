@@ -41,6 +41,6 @@ def authenticate_user(username: str, password: str, session: SessionDep) -> User
     user = fetch_user_by_username(username, session)[0]
 
     if not user or not verify_password(password, user.password):
-        raise Exception
+        raise PermissionError
 
     return user
