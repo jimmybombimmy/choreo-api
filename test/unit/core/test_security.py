@@ -1,10 +1,16 @@
+from datetime import timedelta, datetime
+from operator import attrgetter
 import pytest
 from unittest.mock import Mock
 
+import jwt
+from fastapi.security import OAuth2PasswordRequestForm
+
+from app.core.config import settings
 from app.core.security import (
     verify_password,
     get_password_hash,
-    # create_access_token,
+    create_access_token,
     authenticate_user,
 )
 from app.scripts.seed.test_data import test_users
@@ -26,10 +32,38 @@ class TestGetPasswordHash:
         assert len(hashed_pass) > 50
 
 
-# @pytest.mark.only
-# class TestCreateAccessToken:
-#     def test_test(self):
-#         create_access_token()
+SECRET_KEY, ALGORITHM = attrgetter("SECRET_KEY", "ALGORITHM")(settings)
+
+
+class TestCreateAccessToken:
+    def test_correct_data_returns_valid_jwt(self, monkeypatch):
+
+        mock_date_start = datetime(2026, 12, 31, 11, 24)
+        mock_date_exp = datetime(2026, 12, 31, 11, 54)
+
+        monkeypatch.setattr(
+            "app.core.security.get_datetime_uk",
+            Mock(return_value=mock_date_start),
+        )
+
+        form_data = OAuth2PasswordRequestForm(username="user", password="pass")
+
+        access_token_expires = timedelta(minutes=30)
+
+        response = create_access_token(
+            data={"sub": form_data.username}, expires_delta=access_token_expires
+        )
+
+        decoded_response = jwt.decode(
+            response,
+            SECRET_KEY,
+            algorithm=ALGORITHM,
+            options={"verify_signature": False},
+        )
+
+        assert decoded_response["sub"] == form_data.username
+        assert datetime.fromtimestamp(decoded_response["exp"]) == mock_date_exp
+
 
 test_user_return = [test_users[0]]
 

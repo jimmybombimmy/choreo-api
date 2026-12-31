@@ -57,7 +57,6 @@ class TestLoginForAccessToken:
             assert response.status_code == 401
             assert response.json()["detail"] == "Incorrect username or password"
 
-        @pytest.mark.only
         def test_503_database_unavailable(self, bad_session_endpoint_fixture):
             test_user = test_users[0]
 

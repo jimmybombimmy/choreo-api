@@ -25,13 +25,10 @@ def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
 
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
-    to_encode = data.copy()
+def create_access_token(data: dict, expires_delta: timedelta) -> str:
+    to_encode = {"sub": data["sub"]}
     time: datetime = get_datetime_uk()
-    if expires_delta:
-        expire = time + expires_delta
-    else:
-        expire = time + timedelta(minutes=15)
+    expire = time + expires_delta
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
