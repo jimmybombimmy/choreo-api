@@ -1,6 +1,5 @@
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 from operator import attrgetter
-import pytest
 from unittest.mock import Mock
 
 import jwt
@@ -37,7 +36,6 @@ SECRET_KEY, ALGORITHM = attrgetter("SECRET_KEY", "ALGORITHM")(settings)
 
 class TestCreateAccessToken:
     def test_correct_data_returns_valid_jwt(self, monkeypatch):
-
         mock_date_start = datetime(2026, 12, 31, 11, 24)
         mock_date_exp = datetime(2026, 12, 31, 11, 54)
 
@@ -57,12 +55,45 @@ class TestCreateAccessToken:
         decoded_response = jwt.decode(
             response,
             SECRET_KEY,
-            algorithm=ALGORITHM,
-            options={"verify_signature": False},
+            algorithms=[ALGORITHM],
+            options={"verify_exp": False},
         )
 
         assert decoded_response["sub"] == form_data.username
-        assert datetime.fromtimestamp(decoded_response["exp"]) == mock_date_exp
+        assert decoded_response["exp"] == int(
+            mock_date_exp.replace(tzinfo=timezone.utc).timestamp()
+        )
+
+    def test_input_data_is_not_mutated(self, monkeypatch):
+        monkeypatch.setattr(
+            "app.core.security.get_datetime_uk",
+            Mock(return_value=datetime(2026, 12, 31, 11, 24)),
+        )
+        data = {"sub": "user"}
+
+        create_access_token(data=data, expires_delta=timedelta(minutes=30))
+
+        assert data == {"sub": "user"}
+
+    def test_only_sub_claim_is_included(self, monkeypatch):
+        monkeypatch.setattr(
+            "app.core.security.get_datetime_uk",
+            Mock(return_value=datetime(2026, 12, 31, 11, 24)),
+        )
+        data = {"sub": "user", "role": "admin"}
+
+        response = create_access_token(data=data, expires_delta=timedelta(minutes=30))
+        decoded_response = jwt.decode(
+            response,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"verify_exp": False},
+        )
+
+        assert decoded_response == {
+            "sub": "user",
+            "exp": int(datetime(2026, 12, 31, 11, 54, tzinfo=timezone.utc).timestamp()),
+        }
 
 
 test_user_return = [test_users[0]]

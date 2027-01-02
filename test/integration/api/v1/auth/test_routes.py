@@ -72,7 +72,6 @@ class TestLoginForAccessToken:
                     "password": "pass",
                 },
             )
-            print(f"jjj {response}")
 
             assert response.status_code == 503
             assert response.json()["detail"] == "Database service unavailable"
